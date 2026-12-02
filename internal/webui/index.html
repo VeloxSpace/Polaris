@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0e1a2b">
   <link rel="manifest" href="/manifest.json">
-  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon-v2.png">
   <!-- iOS splash screens (apple-touch-startup-image); Android uses manifest -->
   <link rel="apple-touch-startup-image" href="/assets/apple-splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="/assets/apple-splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
@@ -105,9 +105,9 @@
       <section class="nodes-heading"><div><h2 data-i18n="yourNodes">Your nodes</h2><p data-i18n="nodeSubtitle">Host-level metrics from your installed probes.</p></div><div class="nodes-heading-right"><span class="refresh-indicator"><span class="refresh-ring"></span><span data-i18n="refreshing">Refreshes every 10s</span></span><button id="refreshButton" class="icon-button compact-button" type="button" aria-label="Refresh now">↻</button></div></section>
       <div id="globalMessage" class="global-message" role="status" hidden></div>
       <section id="nodesGrid" class="nodes-grid" aria-live="polite"></section>
-      <section id="emptyState" class="empty-state" hidden><div class="empty-orbit"><span></span><span></span><span></span><b>✦</b></div><h2 data-i18n="noNodesTitle">Your orbit is quiet.</h2><p data-i18n="noNodesText">Create a probe token, install the lightweight agent on a Linux host, and your first node will appear here.</p><button class="primary-button" id="emptyAddNodeButton" type="button"><span class="plus-glyph">＋</span><span data-i18n="addFirstProbe">Add your first probe</span></button></section>
+      <section id="emptyState" class="empty-state" hidden><div class="empty-orbit"><span></span><span></span><span></span><img src="/assets/polaris-mark.png" alt=""></div><h2 data-i18n="noNodesTitle">Your orbit is quiet.</h2><p data-i18n="noNodesText">Create a probe token, install the lightweight agent on a Linux host, and your first node will appear here.</p><button class="primary-button" id="emptyAddNodeButton" type="button"><span class="plus-glyph">＋</span><span data-i18n="addFirstProbe">Add your first probe</span></button></section>
       <footer class="dashboard-footer">
-        <div class="footer-col footer-col-left"><span class="footer-logo">✦</span> POLARIS <span class="footer-separator">/</span> <span data-i18n="footerMonitor">SERVER MONITOR</span></div>
+        <div class="footer-col footer-col-left"><img class="footer-logo-img" src="/assets/polaris-mark.png" alt=""> POLARIS <span class="footer-separator">/</span> <span data-i18n="footerMonitor">SERVER MONITOR</span></div>
         <div class="footer-col footer-col-center"><div class="footer-attribution-group"><img class="footer-velox-logo" src="/assets/velox-mark.png" alt="Velox"><span id="dashboardCopyright" class="footer-copyright-text"></span><span id="dashboardFooterLinks" class="footer-social-links"></span></div></div>
         <div class="footer-col footer-col-right"><span><span class="footer-status-dot"></span><span data-i18n="footerLocal">Metrics collected by your own probes</span></span><span id="lastRefreshLabel">—</span></div>
       </footer>
