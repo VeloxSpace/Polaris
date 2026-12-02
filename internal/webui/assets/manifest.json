@@ -2,8 +2,8 @@
   "name": "Polaris",
   "short_name": "Polaris",
   "display": "standalone",
-  "background_color": "#0b0f0d",
-  "theme_color": "#0b0f0d",
+  "background_color": "#0e1a2b",
+  "theme_color": "#0e1a2b",
   "start_url": "/",
   "icons": [
     {
@@ -16,7 +16,7 @@
       "src": "/assets/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }

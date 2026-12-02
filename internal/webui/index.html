@@ -7,7 +7,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0b0f0d">
+  <meta name="theme-color" content="#0e1a2b">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <!-- iOS splash screens (apple-touch-startup-image); Android uses manifest -->
@@ -23,10 +23,10 @@
   <link rel="apple-touch-startup-image" href="/assets/apple-splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="/assets/apple-splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
   <link rel="apple-touch-startup-image" href="/assets/apple-splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <style>html{background:#0b0f0d}#loadingShell{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0b0f0d;color:#f4f7f3;font-family:system-ui,sans-serif}#loadingSpinner{width:36px;height:36px;border:3px solid #1e2a22;border-top-color:#b4ff71;border-radius:50%;animation:loadingSpin 1s linear infinite}@keyframes loadingSpin{to{transform:rotate(360deg)}}#loadingText{font-size:14px;letter-spacing:.08em}@media (prefers-reduced-motion: reduce){#loadingSpinner{animation:none}}</style>
+  <style>html{background:#0e1a2b}#loadingShell{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0e1a2b;color:#f4f7f3;font-family:system-ui,sans-serif}#loadingSpinner{width:36px;height:36px;border:3px solid #1d2f45;border-top-color:#b4ff71;border-radius:50%;animation:loadingSpin 1s linear infinite}@keyframes loadingSpin{to{transform:rotate(360deg)}}#loadingText{font-size:14px;letter-spacing:.08em}@media (prefers-reduced-motion: reduce){#loadingSpinner{animation:none}}</style>
   <meta name="referrer" content="no-referrer">
   <title>Polaris · Server Monitor</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/polaris.svg">
+  <link rel="icon" type="image/png" href="/assets/polaris-mark.png">
   <link rel="stylesheet" href="/assets/app.css">
   <script src="/assets/chart-utils.js" defer></script>
   <script src="/assets/app.js" defer></script>
@@ -38,7 +38,7 @@
   <div id="authView" class="auth-shell">
     <div class="auth-topbar">
       <a class="brand" href="/" aria-label="Polaris home">
-        <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3.5 29.2 18.8 44.5 24 29.2 29.2 24 44.5 18.8 29.2 3.5 24 18.8 18.8 24 3.5Z"/><circle cx="24" cy="24" r="4.2"/></svg></span>
+        <span class="brand-mark"><img src="/assets/polaris-mark.png" alt="Polaris"></span>
         <span class="brand-word">Polaris<span class="brand-period">.</span></span>
       </a>
       <div class="top-actions">
@@ -60,7 +60,7 @@
       <section class="login-card" aria-labelledby="loginHeading">
         <div class="card-orbit" aria-hidden="true"><span></span><span></span><span></span></div>
         <div class="login-card-heading">
-          <div class="mini-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3.5 29.2 18.8 44.5 24 29.2 29.2 24 44.5 18.8 29.2 3.5 24 18.8 18.8 24 3.5Z"/><circle cx="24" cy="24" r="4.2"/></svg></div>
+          <div class="mini-mark"><img src="/assets/polaris-mark.png" alt="Polaris"></div>
           <div><h2 id="loginHeading" data-i18n="welcomeBack">Welcome back</h2><p data-i18n="loginCardSubtitle">Sign in to your private console</p></div>
         </div>
         <form id="loginForm" autocomplete="on">
@@ -81,7 +81,7 @@
   <div id="dashboardView" class="dashboard-shell" hidden>
     <header class="dashboard-header">
       <a class="brand" href="/" aria-label="Polaris home">
-        <span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3.5 29.2 18.8 44.5 24 29.2 29.2 24 44.5 18.8 29.2 3.5 24 18.8 18.8 24 3.5Z"/><circle cx="24" cy="24" r="4.2"/></svg></span>
+        <span class="brand-mark"><img src="/assets/polaris-mark.png" alt="Polaris"></span>
         <span class="brand-word">Polaris<span class="brand-period">.</span></span>
       </a>
       <div class="header-center"><span class="live-chip"><span class="pulse-dot"></span><span data-i18n="liveMonitor">LIVE MONITOR</span></span><span class="header-divider"></span><span class="header-subtitle" data-i18n="privateInfrastructure">Private infrastructure</span></div>

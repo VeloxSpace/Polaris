@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="internal/webui/assets/icon-512.png" alt="Polaris" width="128">
+  <img src="internal/webui/assets/polaris-mark.png" alt="Polaris" width="128">
 </p>
 
 # Polaris
