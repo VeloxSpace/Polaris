@@ -4,6 +4,22 @@
 
 # Polaris
 
+<p align="center">
+  <img src="https://img.shields.io/badge/Go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27" />
+  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
+  <img src="https://img.shields.io/badge/UI-Bilingual%20(EN%20%2F%20%E4%B8%AD%E6%96%87)-10B981?style=flat-square" alt="Bilingual" />
+  <img src="https://img.shields.io/badge/License-AGPL--3.0-09090B?style=flat-square" alt="AGPL-3.0" />
+</p>
+
+<p align="center">
+  <a href="#current-architecture">Architecture</a> •
+  <a href="#features">Features</a> •
+  <a href="#deploy-the-dashboard">Deployment</a> •
+  <a href="#api-reference">API Reference</a> •
+  <a href="#configuration">Configuration</a> •
+  <a href="#license">License</a>
+</p>
+
 Polaris is a lightweight, self-hosted VPS monitoring dashboard for small Linux servers. It uses Go's standard library, embeds the web UI into the dashboard binary, and does not require Node.js or an external database service.
 
 ## Current architecture
@@ -13,8 +29,14 @@ Polaris is a lightweight, self-hosted VPS monitoring dashboard for small Linux s
 - `internal/shared`: API and history data types shared by both binaries.
 - `internal/store`: current node state, hashed token records, traffic accounting, metadata overrides, and separately persisted time-series history.
 - `internal/security`: PBKDF2-SHA256 password verification.
-- `internal/webui`: embedded HTML, CSS, and JavaScript. The dashboard supports English/Chinese and dark/light themes.
+- `internal/webui`: embedded HTML, CSS, and JavaScript (`app.js`, `i18n.js`, `nodes.js`, `ui.js`, `chart-utils.js`). The dashboard supports English/Chinese and dark/light themes.
 - `Dockerfile` and `docker-compose.yml`: dashboard and outbound Cloudflare Tunnel connector. The Compose file does not publish the dashboard port to the host.
+
+```text
+polaris-agent ── HTTPS POST /api/v1/report (every 15s) ──> Polaris dashboard (Go, :8080)
+                                                                      ▲
+Browser ── HTTPS ──> Cloudflare Tunnel (outbound, no open port) ──────┘
+```
 
 The agent never requires SSH access from the dashboard and does not require root or `CAP_NET_RAW` for TCP probes. The dashboard and agent are separate binaries.
 
@@ -164,6 +186,31 @@ Agent settings are read from its service environment:
 | `POLARIS_NODE_NAME` | Display name. |
 | `POLARIS_AGENT_TOKEN` | One-time issued token; keep in the protected environment file. |
 | `POLARIS_PROBE_TARGETS` | Optional semicolon-separated `NAME=host:port` TCP targets; defaults to CT/CU/CM candidates above. |
+
+## API Reference
+
+All `/api/*` endpoints require authentication except `/healthz`, `/api/public-config`, and `POST /api/login`. Administrator endpoints use the session cookie issued by `POST /api/login` (HttpOnly cookie, server-side revocation). The agent report endpoint uses a one-time node token instead of a session.
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/healthz` | None | Liveness check. |
+| `GET` | `/api/public-config` | None | Public login-page config (Turnstile site key, hostname). |
+| `POST` | `/api/login` | None | Administrator sign-in (Turnstile verified server-side). |
+| `POST` | `/api/logout` | Session | Sign out and revoke the session. |
+| `GET` | `/api/me` | Session | Current session. |
+| `GET` | `/api/nodes` | Session | List nodes with latest metrics. |
+| `GET` | `/api/nodes/{id}/history` | Session | Last 24 hours of history for one node. |
+| `POST` | `/api/nodes/token` | Session | Create a one-time probe token. |
+| `PATCH` | `/api/nodes/{id}/metadata` | Session | Update node metadata and overrides. |
+| `POST` | `/api/nodes/{id}/geo/retry` | Session | Retry the geo/IP metadata lookup. |
+| `DELETE` | `/api/nodes/{id}` | Session | Revoke the token and remove the node. |
+| `POST` | `/api/v1/report` | Node token | Agent report (every 15 seconds). |
+
+Example (liveness):
+
+```bash
+curl https://status.example.com/healthz
+```
 
 ## Privacy notes
 
