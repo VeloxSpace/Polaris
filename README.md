@@ -1,24 +1,21 @@
-<p align="center">
+<div align="center">
   <img src="internal/webui/assets/polaris-mark.png" alt="Polaris" width="128">
-</p>
-
-# Polaris
-
-<p align="center">
-  <img src="https://img.shields.io/badge/Go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27" />
-  <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
-  <img src="https://img.shields.io/badge/UI-Bilingual%20(EN%20%2F%20%E4%B8%AD%E6%96%87)-10B981?style=flat-square" alt="Bilingual" />
-  <img src="https://img.shields.io/badge/License-AGPL--3.0-09090B?style=flat-square" alt="AGPL-3.0" />
-</p>
-
-<p align="center">
-  <a href="#current-architecture">Architecture</a> •
-  <a href="#features">Features</a> •
-  <a href="#deploy-the-dashboard">Deployment</a> •
-  <a href="#api-reference">API Reference</a> •
-  <a href="#configuration">Configuration</a> •
-  <a href="#license">License</a>
-</p>
+  <h1>Polaris</h1>
+  <p>
+    <img src="https://img.shields.io/badge/Go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27" />
+    <img src="https://img.shields.io/badge/Docker-Compose-2496ED?style=flat-square&logo=docker&logoColor=white" alt="Docker Compose" />
+    <img src="https://img.shields.io/badge/UI-Bilingual%20(EN%20%2F%20%E4%B8%AD%E6%96%87)-10B981?style=flat-square" alt="Bilingual" />
+    <img src="https://img.shields.io/badge/License-AGPL--3.0-09090B?style=flat-square" alt="AGPL-3.0" />
+  </p>
+  <p>
+    <a href="#current-architecture">Architecture</a> •
+    <a href="#features">Features</a> •
+    <a href="#deploy-the-dashboard">Deployment</a> •
+    <a href="#api-reference">API Reference</a> •
+    <a href="#configuration">Configuration</a> •
+    <a href="#license">License</a>
+  </p>
+</div>
 
 Polaris is a lightweight, self-hosted VPS monitoring dashboard for small Linux servers. It uses Go's standard library, embeds the web UI into the dashboard binary, and does not require Node.js or an external database service.
 
