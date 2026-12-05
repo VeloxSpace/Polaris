@@ -500,12 +500,12 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 		}
 		lastSeen := node.LastSeen
 		if !lastSeen.IsZero() && now.Sub(lastSeen) > 5*time.Minute {
-			msg := "[Polaris Alert]\nNode offline\nNode: " + name + " (" + node.NodeID + ")\nLast report: " + lastSeen.Format(time.RFC3339)
+			msg := "🔴 [Polaris Alert]\nVPS offline\nVPS: " + name + " (" + node.NodeID + ")\nLast report: " + lastSeen.Format(time.RFC3339)
 			if a.emitChannelAlert(tgOn, node.NodeID+":offline", msg, now) {
 				changed = true
 			}
 		} else {
-			if a.emitChannelRecovery(tgOn, node.NodeID+":offline", "[Polaris Alert]\nNode recovered\nNode: "+name+" ("+node.NodeID+").", now) {
+			if a.emitChannelRecovery(tgOn, node.NodeID+":offline", "✅ [Polaris Alert]\nVPS recovered\nVPS: "+name+" ("+node.NodeID+").", now) {
 				changed = true
 			}
 		}
@@ -523,7 +523,7 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 			for _, threshold := range []int{80, 90, 100} {
 				if ratio >= float64(threshold) {
 					key := node.NodeID + ":quota:" + node.UsageMonth + ":" + strconv.Itoa(threshold)
-					msg := fmt.Sprintf("[Polaris Alert]\nMonthly quota %d%%\nNode: %s (%s)\nUsage: %s / %s", threshold, name, node.NodeID, formatBytes(monthly), formatBytes(quota))
+					msg := fmt.Sprintf("⚠️ [Polaris Alert]\nMonthly quota %d%%\nVPS: %s (%s)\nUsage: %s / %s", threshold, name, node.NodeID, formatBytes(monthly), formatBytes(quota))
 					if a.emitChannelAlert(tgOn, key, msg, now) {
 						changed = true
 					}
@@ -536,7 +536,7 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 				for _, threshold := range []int{7, 3, 1} {
 					if days == threshold {
 						key := node.NodeID + ":expiry:" + node.ExpiryDate + ":" + strconv.Itoa(threshold)
-						msg := fmt.Sprintf("[Polaris Alert]\nNode expiry in %d day(s)\nNode: %s (%s)\nDate: %s", threshold, name, node.NodeID, node.ExpiryDate)
+						msg := fmt.Sprintf("⏰ [Polaris Alert]\nVPS expiry in %d day(s)\nVPS: %s (%s)\nDate: %s", threshold, name, node.NodeID, node.ExpiryDate)
 						if a.emitChannelAlert(tgOn, key, msg, now) {
 							changed = true
 						}
