@@ -88,9 +88,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .login-card h2 { margin: 0 0 4px; font-size: 20px; font-weight: 680; letter-spacing: -.5px; }
 .login-card-heading p { margin: 0; color: var(--muted); font-size: 12px; }
 label { display: block; margin: 17px 0 7px; font-size: 12px; font-weight: 650; color: var(--text); }
-input, textarea { display: block; width: 100%; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px 13px; outline: none; transition: border-color .18s, box-shadow .18s, background .18s; }
+input, textarea, select { display: block; width: 100%; color: var(--text); background: var(--bg-soft); border: 1px solid var(--line-strong); border-radius: 10px; padding: 12px 13px; outline: none; transition: border-color .18s, box-shadow .18s, background .18s; }
 input::placeholder, textarea::placeholder { color: var(--subtle); }
-input:focus, textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
+input:focus, textarea:focus, select:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-dim); }
 .password-wrap { position: relative; }
 .password-wrap input { padding-right: 66px; }
 .password-toggle { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); background: transparent; border: 0; color: var(--muted); cursor: pointer; padding: 5px; font-size: 11px; }
