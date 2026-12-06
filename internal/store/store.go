@@ -41,6 +41,7 @@ type ProbeToken struct {
 
 type MetadataUpdate struct {
 	ExpiryDate          string
+	BillingCycle        string
 	PriceUSD            *float64
 	MonthlyQuotaBytes   uint64
 	TotalQuotaBytes     uint64
@@ -636,6 +637,7 @@ func (s *Store) Update(report shared.Report, nodeName string) error {
 func preserveManaged(report *shared.Report, previous shared.Report) {
 	report.MetadataLookupIP = previous.MetadataLookupIP
 	report.ExpiryDate = previous.ExpiryDate
+	report.BillingCycle = previous.BillingCycle
 	report.PriceUSD = previous.PriceUSD
 	report.MonthlyQuotaBytes = previous.MonthlyQuotaBytes
 	report.TotalQuotaBytes = previous.TotalQuotaBytes
@@ -906,6 +908,7 @@ func (s *Store) UpdateMetadata(nodeID string, update MetadataUpdate) error {
 		return errors.New("node not found")
 	}
 	node.ExpiryDate = update.ExpiryDate
+	node.BillingCycle = update.BillingCycle
 	node.PriceUSD = update.PriceUSD
 	node.MonthlyQuotaBytes, node.TotalQuotaBytes = update.MonthlyQuotaBytes, update.TotalQuotaBytes
 	node.QuotaMode = update.QuotaMode
@@ -914,6 +917,21 @@ func (s *Store) UpdateMetadata(nodeID string, update MetadataUpdate) error {
 	node.CountryOverride, node.CountryCodeOverride = update.CountryOverride, update.CountryCodeOverride
 	node.RegionOverride, node.CityOverride = update.RegionOverride, update.CityOverride
 	node.ISPOverride, node.ASNOverride = update.ISPOverride, update.ASNOverride
+	s.nodes[nodeID] = node
+	return s.saveNodesLocked()
+}
+
+// UpdateExpiryDate changes only the expiry date of a node, leaving every
+// other managed field untouched. The expiry rollover uses it so a stale
+// date never wipes the node's saved details.
+func (s *Store) UpdateExpiryDate(nodeID, expiryDate string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	node, ok := s.nodes[nodeID]
+	if !ok {
+		return errors.New("node not found")
+	}
+	node.ExpiryDate = expiryDate
 	s.nodes[nodeID] = node
 	return s.saveNodesLocked()
 }

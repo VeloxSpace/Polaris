@@ -311,6 +311,7 @@
     window.PolarisApp.state.editingNodeID = nodeID;
     window.PolarisApp.$("#metadataNodeTitle").textContent = `${window.PolarisApp.translate("nodeMetadataTitle")} · ${node.name || nodeID}`;
     window.PolarisApp.$("#metaExpiryDate").value = node.expiry_date || "";
+    window.PolarisApp.$("#metaBillingCycle").value = node.billing_cycle || "";
     window.PolarisApp.$("#metaPriceUSD").value = node.price_usd == null ? "" : String(node.price_usd);
     window.PolarisApp.$("#metaMonthlyQuota").value = node.monthly_quota_bytes ? (Number(node.monthly_quota_bytes) / (1024 ** 3)).toFixed(3).replace(/0+$/, "").replace(/\.$/, "") : "";
     window.PolarisApp.$("#metaQuotaMode").value = node.quota_mode || "total";
@@ -341,6 +342,7 @@
     const priceText = window.PolarisApp.$("#metaPriceUSD").value.trim();
     const payload = {
       expiry_date: window.PolarisApp.$("#metaExpiryDate").value,
+      billing_cycle: window.PolarisApp.$("#metaBillingCycle").value,
       price_usd: priceText === "" ? null : Number(priceText),
       monthly_quota_bytes: toQuotaBytes(window.PolarisApp.$("#metaMonthlyQuota").value.trim()),
       total_quota_bytes: 0,

@@ -65,6 +65,7 @@ type Report struct {
 	GeoSuccess          bool      `json:"geo_success"`
 	GeoNextRetryAt      time.Time `json:"geo_next_retry_at,omitempty"`
 	ExpiryDate          string    `json:"expiry_date,omitempty"`
+	BillingCycle        string    `json:"billing_cycle,omitempty"`
 	PriceUSD            *float64  `json:"price_usd,omitempty"`
 	MonthlyQuotaBytes   uint64    `json:"monthly_quota_bytes,omitempty"`
 	TotalQuotaBytes     uint64    `json:"total_quota_bytes,omitempty"`

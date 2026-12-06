@@ -96,6 +96,7 @@ type tokenRequest struct {
 
 type nodeMetadataRequest struct {
 	ExpiryDate          string   `json:"expiry_date"`
+	BillingCycle        string   `json:"billing_cycle"`
 	PriceUSD            *float64 `json:"price_usd"`
 	MonthlyQuotaBytes   uint64   `json:"monthly_quota_bytes"`
 	TotalQuotaBytes     uint64   `json:"total_quota_bytes"`
@@ -473,10 +474,12 @@ func (a *App) telegramEnabled() bool {
 // notificationLoop checks node notifications once a minute in the background
 // so dashboard reads stay fast and do not trigger file writes.
 func (a *App) notificationLoop() {
+	a.rolloverExpiredNodes()
 	a.checkNotifications(a.store.Nodes())
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()
 	for range ticker.C {
+		a.rolloverExpiredNodes()
 		a.checkNotifications(a.store.Nodes())
 	}
 }
@@ -667,6 +670,11 @@ func (a *App) updateNodeMetadata(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	req.BillingCycle = strings.TrimSpace(req.BillingCycle)
+	if req.BillingCycle != "" && req.BillingCycle != "monthly" && req.BillingCycle != "yearly" {
+		writeError(w, http.StatusBadRequest, "Invalid billing cycle")
+		return
+	}
 	if req.PriceUSD != nil && (math.IsNaN(*req.PriceUSD) || math.IsInf(*req.PriceUSD, 0) || *req.PriceUSD < 0 || *req.PriceUSD > 1000000) {
 		writeError(w, http.StatusBadRequest, "Price must be between 0 and 1000000 USD")
 		return
@@ -725,7 +733,7 @@ func (a *App) updateNodeMetadata(w http.ResponseWriter, r *http.Request) {
 	req.RegionOverride, req.CityOverride = strings.TrimSpace(req.RegionOverride), strings.TrimSpace(req.CityOverride)
 	req.ISPOverride, req.ASNOverride = strings.TrimSpace(req.ISPOverride), strings.TrimSpace(req.ASNOverride)
 	if err := a.store.UpdateMetadata(nodeID, store.MetadataUpdate{
-		ExpiryDate: req.ExpiryDate, PriceUSD: req.PriceUSD, MonthlyQuotaBytes: req.MonthlyQuotaBytes, TotalQuotaBytes: req.TotalQuotaBytes, QuotaMode: req.QuotaMode, BandwidthMbps: req.BandwidthMbps,
+		ExpiryDate: req.ExpiryDate, BillingCycle: req.BillingCycle, PriceUSD: req.PriceUSD, MonthlyQuotaBytes: req.MonthlyQuotaBytes, TotalQuotaBytes: req.TotalQuotaBytes, QuotaMode: req.QuotaMode, BandwidthMbps: req.BandwidthMbps,
 		PublicIPv4Override: req.PublicIPv4Override, PublicIPv6Override: req.PublicIPv6Override, CountryOverride: req.CountryOverride,
 		CountryCodeOverride: req.CountryCodeOverride, RegionOverride: req.RegionOverride, CityOverride: req.CityOverride,
 		ISPOverride: req.ISPOverride, ASNOverride: req.ASNOverride,

@@ -133,6 +133,7 @@
       <form id="metadataForm">
         <div class="metadata-form-grid">
           <div><label for="metaExpiryDate" data-i18n="expiryDate">Expiry date</label><input id="metaExpiryDate" type="date"></div>
+          <div><label for="metaBillingCycle" data-i18n="billingCycle">Renewal cycle</label><select id="metaBillingCycle"><option value="" data-i18n="billingCycleNone">No auto-renew</option><option value="monthly" data-i18n="billingCycleMonthly">Monthly</option><option value="yearly" data-i18n="billingCycleYearly">Yearly</option></select></div>
           <div><label for="metaPriceUSD" data-i18n="priceUSD">Price (USD)</label><input id="metaPriceUSD" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></div>
           <div><label for="metaMonthlyQuota" data-i18n="monthlyQuota">Monthly traffic quota (GiB)</label><input id="metaMonthlyQuota" type="number" min="0" step="0.001" inputmode="decimal"></div>
           <div><label for="metaQuotaMode" data-i18n="quotaMode">Quota usage mode</label><select id="metaQuotaMode"><option value="total" data-i18n="quotaTotal">Inbound + outbound</option><option value="outbound_only" data-i18n="quotaOutbound">Outbound only</option></select></div>
