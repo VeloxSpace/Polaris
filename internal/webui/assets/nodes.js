@@ -154,7 +154,9 @@
       const expiry = new Date(`${node.expiry_date}T23:59:59Z`);
       const daysLeft = Math.ceil((expiry.getTime() - Date.now()) / 86400000);
       const label = daysLeft < 0 ? window.PolarisApp.translate("expired") : `${window.PolarisApp.translate("expiryIn")} ${daysLeft} ${window.PolarisApp.translate("days")}`;
-      items.push(`<div class="managed-chip ${daysLeft <= 7 ? "is-warning" : ""}"><span>${esc(window.PolarisApp.translate("expiryDate"))}</span><strong>${esc(node.expiry_date)} · ${esc(label)}</strong></div>`);
+      const cycleKey = node.billing_cycle === "monthly" ? "billingCycleMonthly" : node.billing_cycle === "yearly" ? "billingCycleYearly" : "";
+      const cycleNote = cycleKey ? ` · <span class="status-ok">${esc(window.PolarisApp.translate(cycleKey))}</span>` : "";
+      items.push(`<div class="managed-chip ${daysLeft <= 7 ? "is-warning" : ""}"><span>${esc(window.PolarisApp.translate("expiryDate"))}${cycleNote}</span><strong>${esc(node.expiry_date)} · ${esc(label)}</strong></div>`);
     }
     if (node.price_usd !== undefined && node.price_usd !== null) items.push(`<div class="managed-chip"><span>${esc(window.PolarisApp.translate("priceUSD"))}</span><strong>$${Number(node.price_usd).toFixed(2)}</strong></div>`);
     const mode = node.quota_mode === "outbound_only" ? "outbound_only" : "total";
@@ -162,7 +164,7 @@
     const monthlyOut = Number(node.monthly_tx_usage_bytes) || 0;
     const monthlyCounted = mode === "outbound_only" ? monthlyOut : monthlyIn + monthlyOut;
     const monthlyQuota = Number(node.monthly_quota_bytes) || 0;
-    if (monthlyQuota > 0) items.push(monthlySplitChip(monthlyCounted, monthlyQuota, monthlyIn, monthlyOut));
+    if (monthlyQuota > 0) items.push(monthlySplitChip(monthlyCounted, monthlyQuota, monthlyIn, monthlyOut, mode));
     items.push(geoStatusChip(node));
     items.push(notificationStatusChip());
     if (!items.length) return "";
@@ -207,11 +209,12 @@
     return `<div class="managed-chip managed-chip-bright"><span>${esc(window.PolarisApp.translate("geoStatus"))}: ${statusWord}</span><small>${esc(window.PolarisApp.translate("geoLast"))}: ${esc(last)}</small><small>${esc(window.PolarisApp.translate("geoNext"))}: ${esc(next)}</small></div>`;
   }
 
-  function monthlySplitChip(monthlyCounted, monthlyQuota, monthlyIn, monthlyOut) {
+  function monthlySplitChip(monthlyCounted, monthlyQuota, monthlyIn, monthlyOut, mode) {
     const ratio = monthlyQuota > 0 ? Math.min(100, monthlyCounted / monthlyQuota * 100) : 0;
     const now = new Date();
     const monthLabel = now.getUTCFullYear() + "-" + String(now.getUTCMonth() + 1).padStart(2, "0");
-    return `<div class="managed-chip managed-chip-wide ${ratio >= 90 ? "is-warning" : ""}"><span>${esc(window.PolarisApp.translate("monthlyUsage"))} · ${monthLabel}</span><strong>${fmtBytes(monthlyCounted)} / ${fmtBytes(monthlyQuota)}</strong><div class="quota-track"><span style="width:${ratio.toFixed(2)}%"></span></div><div class="managed-split-body"><div><span>${esc(window.PolarisApp.translate("inbound"))}</span><strong>${fmtBytes(monthlyIn)}</strong></div><div><span>${esc(window.PolarisApp.translate("outbound"))}</span><strong>${fmtBytes(monthlyOut)}</strong></div><div><span>${esc(window.PolarisApp.translate("countedQuota"))}</span><strong>${fmtBytes(monthlyCounted)}</strong></div></div>${ratio >= 90 ? `<small>${esc(window.PolarisApp.translate("quotaNear"))}</small>` : ""}</div>`;
+    const modeKey = mode === "outbound_only" ? "quotaOutbound" : "quotaTotal";
+    return `<div class="managed-chip managed-chip-wide ${ratio >= 90 ? "is-warning" : ""}"><span>${esc(window.PolarisApp.translate("monthlyUsage"))} · ${monthLabel} · <span class="status-ok">${esc(window.PolarisApp.translate(modeKey))}</span></span><strong>${fmtBytes(monthlyCounted)} / ${fmtBytes(monthlyQuota)}</strong><div class="quota-track"><span style="width:${ratio.toFixed(2)}%"></span></div><div class="managed-split-body"><div><span>${esc(window.PolarisApp.translate("inbound"))}</span><strong>${fmtBytes(monthlyIn)}</strong></div><div><span>${esc(window.PolarisApp.translate("outbound"))}</span><strong>${fmtBytes(monthlyOut)}</strong></div><div><span>${esc(window.PolarisApp.translate("countedQuota"))}</span><strong>${fmtBytes(monthlyCounted)}</strong></div></div>${ratio >= 90 ? `<small>${esc(window.PolarisApp.translate("quotaNear"))}</small>` : ""}</div>`;
   }
 
   function sparklineScaled(values, stroke) {
