@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="internal/webui/assets/polaris-mark-readme.png" alt="Polaris" width="128">
+  <img src="internal/webui/assets/polaris-mark.png" alt="Polaris" width="128">
   <h1>Polaris</h1>
   <p>
     <img src="https://img.shields.io/badge/Go-1.27-00ADD8?style=flat-square&logo=go&logoColor=white" alt="Go 1.27" />
