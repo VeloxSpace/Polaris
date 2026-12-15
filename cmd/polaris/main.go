@@ -367,7 +367,7 @@ func (a *App) health(w http.ResponseWriter, r *http.Request) {
 func (a *App) publicConfig(w http.ResponseWriter, r *http.Request) {
 	copyright := a.cfg.FooterCopyright
 	if copyright == "" {
-		copyright = "Copyright © 2026 Velox | All rights reserved."
+		copyright = "Copyright © 2026 VeloxSpace · AGPL-3.0"
 	}
 	github := a.cfg.FooterGitHub
 	if github == "" {

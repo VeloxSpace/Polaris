@@ -10,19 +10,6 @@
   <meta name="theme-color" content="#0e1a2b">
   <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon-v2.png">
-  <!-- iOS splash screens (apple-touch-startup-image); Android uses manifest -->
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-2048x2732.png" media="(device-width: 1024px) and (device-height: 1366px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1668x2388.png" media="(device-width: 834px) and (device-height: 1194px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
-  <link rel="apple-touch-startup-image" href="/assets/apple-splash-1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)">
   <style>html{background:#0e1a2b}#loadingShell{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0e1a2b;color:#f4f7f3;font-family:system-ui,sans-serif}#loadingSpinner{width:36px;height:36px;border:3px solid #1d2f45;border-top-color:#b4ff71;border-radius:50%;animation:loadingSpin 1s linear infinite}@keyframes loadingSpin{to{transform:rotate(360deg)}}#loadingText{font-size:14px;letter-spacing:.08em}@media (prefers-reduced-motion: reduce){#loadingSpinner{animation:none}}</style>
   <meta name="referrer" content="no-referrer">
   <title>Polaris · Server Monitor</title>
@@ -78,7 +65,7 @@
         <div class="secure-note"><span class="lock-glyph">◈</span><span data-i18n="sessionNote">Protected session · HttpOnly cookie · Turnstile verification</span></div>
       </section>
     </main>
-    <footer class="site-footer login-attribution-footer"><span>POLARIS <span class="footer-separator">/</span> OBSERVABILITY</span><div class="footer-attribution-group"><img class="footer-velox-logo" src="/assets/velox-mark.png" alt="Velox"><span id="loginCopyright" class="footer-copyright-text"></span><span id="loginFooterLinks" class="footer-social-links"></span></div><span data-i18n="footerPrivate">Private by design. Yours to operate.</span></footer>
+    <footer class="site-footer login-attribution-footer"><span>POLARIS <span class="footer-separator">/</span> OBSERVABILITY</span><div class="footer-attribution-group"><img class="footer-velox-logo" src="/assets/velox-mark.png" alt="VeloxSpace"><span id="loginCopyright" class="footer-copyright-text"></span><span id="loginFooterLinks" class="footer-social-links"></span></div><span data-i18n="footerPrivate">Private by design. Yours to operate.</span></footer>
   </div>
 
   <div id="dashboardView" class="dashboard-shell" hidden>
@@ -111,7 +98,7 @@
       <section id="emptyState" class="empty-state" hidden><div class="empty-orbit"><span></span><span></span><span></span><img src="/assets/polaris-mark.png" alt=""></div><h2 data-i18n="noNodesTitle">Your orbit is quiet.</h2><p data-i18n="noNodesText">Create a probe token, install the lightweight agent on a Linux host, and your first node will appear here.</p><button class="primary-button" id="emptyAddNodeButton" type="button"><span class="plus-glyph">＋</span><span data-i18n="addFirstProbe">Add your first probe</span></button></section>
       <footer class="dashboard-footer">
         <div class="footer-col footer-col-left"><img class="footer-logo-img" src="/assets/polaris-mark.png" alt=""> POLARIS <span class="footer-separator">/</span> <span data-i18n="footerMonitor">SERVER MONITOR</span></div>
-        <div class="footer-col footer-col-center"><div class="footer-attribution-group"><img class="footer-velox-logo" src="/assets/velox-mark.png" alt="Velox"><span id="dashboardCopyright" class="footer-copyright-text"></span><span id="dashboardFooterLinks" class="footer-social-links"></span></div></div>
+        <div class="footer-col footer-col-center"><div class="footer-attribution-group"><img class="footer-velox-logo" src="/assets/velox-mark.png" alt="VeloxSpace"><span id="dashboardCopyright" class="footer-copyright-text"></span><span id="dashboardFooterLinks" class="footer-social-links"></span></div></div>
         <div class="footer-col footer-col-right"><span><span class="footer-status-dot"></span><span data-i18n="footerLocal">Metrics collected by your own probes</span></span><span id="lastRefreshLabel">—</span></div>
       </footer>
     </main>

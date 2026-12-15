@@ -74,7 +74,7 @@
   const LOAD_ACTIVITY_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>';
 
   function renderFooterAttribution(cfg) {
-    const copyrightText = (cfg && cfg.footer_copyright) || "Copyright © 2026 Velox | All rights reserved.";
+    const copyrightText = (cfg && cfg.footer_copyright) || "Copyright © 2026 VeloxSpace · AGPL-3.0";
     const github = (cfg && cfg.footer_github) || "https://github.com/VeloxSpace/Polaris";
     const telegram = (cfg && cfg.footer_telegram) || "https://t.me/Velox95";
     [["dashboardCopyright", "dashboardFooterLinks"], ["loginCopyright", "loginFooterLinks"]].forEach(([copyId, linksId]) => {
