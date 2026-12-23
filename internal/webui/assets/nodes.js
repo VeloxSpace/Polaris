@@ -329,6 +329,7 @@
     if (!node) return;
     window.PolarisApp.state.editingNodeID = nodeID;
     window.PolarisApp.$("#metadataNodeTitle").textContent = `${window.PolarisApp.translate("nodeMetadataTitle")} · ${node.name || nodeID}`;
+    window.PolarisApp.$("#metaName").value = node.name_override || "";
     window.PolarisApp.$("#metaExpiryDate").value = node.expiry_date || "";
     window.PolarisApp.$("#metaBillingCycle").value = node.billing_cycle || "";
     window.PolarisApp.$("#metaPriceUSD").value = node.price_usd == null ? "" : String(node.price_usd);
@@ -367,6 +368,7 @@
       total_quota_bytes: 0,
       quota_mode: window.PolarisApp.$("#metaQuotaMode").value,
       bandwidth_mbps: window.PolarisApp.$("#metaBandwidth").value.trim() === "" ? 0 : Math.round(Number(window.PolarisApp.$("#metaBandwidth").value)),
+      name_override: window.PolarisApp.$("#metaName").value.trim(),
       public_ipv4_override: window.PolarisApp.$("#metaIPv4").value.trim(),
       public_ipv6_override: window.PolarisApp.$("#metaIPv6").value.trim(),
       country_override: window.PolarisApp.$("#metaCountry").value.trim(),

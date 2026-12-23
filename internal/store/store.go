@@ -47,6 +47,7 @@ type MetadataUpdate struct {
 	TotalQuotaBytes     uint64
 	QuotaMode           string
 	BandwidthMbps       int
+	NameOverride        string
 	PublicIPv4Override  string
 	PublicIPv6Override  string
 	CountryOverride     string
@@ -673,6 +674,7 @@ func preserveManaged(report *shared.Report, previous shared.Report) {
 	report.TotalQuotaBytes = previous.TotalQuotaBytes
 	report.QuotaMode = previous.QuotaMode
 	report.BandwidthMbps = previous.BandwidthMbps
+	report.NameOverride = previous.NameOverride
 	report.PublicIPv4Override = previous.PublicIPv4Override
 	report.PublicIPv6Override = previous.PublicIPv6Override
 	report.CountryOverride = previous.CountryOverride
@@ -755,6 +757,9 @@ func (s *Store) Nodes() []shared.Report {
 }
 
 func applyOverrides(node shared.Report) shared.Report {
+	if node.NameOverride != "" {
+		node.Name = node.NameOverride
+	}
 	if node.PublicIPv4Override != "" {
 		node.PublicIPv4 = node.PublicIPv4Override
 	}
@@ -943,6 +948,7 @@ func (s *Store) UpdateMetadata(nodeID string, update MetadataUpdate) error {
 	node.MonthlyQuotaBytes, node.TotalQuotaBytes = update.MonthlyQuotaBytes, update.TotalQuotaBytes
 	node.QuotaMode = update.QuotaMode
 	node.BandwidthMbps = update.BandwidthMbps
+	node.NameOverride = update.NameOverride
 	node.PublicIPv4Override, node.PublicIPv6Override = update.PublicIPv4Override, update.PublicIPv6Override
 	node.CountryOverride, node.CountryCodeOverride = update.CountryOverride, update.CountryCodeOverride
 	node.RegionOverride, node.CityOverride = update.RegionOverride, update.CityOverride

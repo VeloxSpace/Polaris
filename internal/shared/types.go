@@ -89,6 +89,7 @@ type Report struct {
 	BandwidthMbps       int       `json:"bandwidth_mbps,omitempty"`
 	UsageMonth          string    `json:"usage_month,omitempty"`
 
+	NameOverride        string `json:"name_override,omitempty"`
 	PublicIPv4Override  string `json:"public_ipv4_override,omitempty"`
 	PublicIPv6Override  string `json:"public_ipv6_override,omitempty"`
 	CountryOverride     string `json:"country_override,omitempty"`

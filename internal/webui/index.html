@@ -119,6 +119,7 @@
       <p data-i18n="nodeMetadataText">Optional fields are hidden until set. Identity overrides are used when automatic detection is unavailable.</p>
       <form id="metadataForm">
         <div class="metadata-form-grid">
+          <div style="grid-column:1/-1;"><label for="metaName" data-i18n="nodeDisplayName">Display name</label><input id="metaName" type="text" maxlength="80" autocomplete="off"><p class="field-hint" data-i18n="nameOverrideHint">Leave empty to use the name reported by the agent.</p></div>
           <div><label for="metaExpiryDate" data-i18n="expiryDate">Expiry date</label><input id="metaExpiryDate" type="date"></div>
           <div><label for="metaPriceUSD" data-i18n="priceUSD">Price (USD)</label><input id="metaPriceUSD" type="number" min="0" max="1000000" step="0.01" inputmode="decimal"></div>
           <div><label for="metaMonthlyQuota" data-i18n="monthlyQuota">Monthly traffic quota (GiB)</label><input id="metaMonthlyQuota" type="number" min="0" step="0.001" inputmode="decimal"></div>

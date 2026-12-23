@@ -102,6 +102,7 @@ type nodeMetadataRequest struct {
 	TotalQuotaBytes     uint64   `json:"total_quota_bytes"`
 	QuotaMode           string   `json:"quota_mode"`
 	BandwidthMbps       int      `json:"bandwidth_mbps"`
+	NameOverride        string   `json:"name_override"`
 	PublicIPv4Override  string   `json:"public_ipv4_override"`
 	PublicIPv6Override  string   `json:"public_ipv6_override"`
 	CountryOverride     string   `json:"country_override"`
@@ -819,7 +820,7 @@ func (a *App) updateNodeMetadata(w http.ResponseWriter, r *http.Request) {
 		name, value string
 		max         int
 	}{
-		{"public_ipv4_override", req.PublicIPv4Override, 64}, {"public_ipv6_override", req.PublicIPv6Override, 64},
+		{"name_override", req.NameOverride, 80}, {"public_ipv4_override", req.PublicIPv4Override, 64}, {"public_ipv6_override", req.PublicIPv6Override, 64},
 		{"country_override", req.CountryOverride, 80}, {"country_code_override", req.CountryCodeOverride, 2},
 		{"region_override", req.RegionOverride, 100}, {"city_override", req.CityOverride, 100},
 		{"isp_override", req.ISPOverride, 160}, {"asn_override", req.ASNOverride, 40},
@@ -829,6 +830,7 @@ func (a *App) updateNodeMetadata(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	req.NameOverride = strings.TrimSpace(req.NameOverride)
 	req.PublicIPv4Override = strings.TrimSpace(req.PublicIPv4Override)
 	req.PublicIPv6Override = strings.TrimSpace(req.PublicIPv6Override)
 	if req.PublicIPv4Override != "" {
@@ -855,7 +857,7 @@ func (a *App) updateNodeMetadata(w http.ResponseWriter, r *http.Request) {
 	req.ISPOverride, req.ASNOverride = strings.TrimSpace(req.ISPOverride), strings.TrimSpace(req.ASNOverride)
 	if err := a.store.UpdateMetadata(nodeID, store.MetadataUpdate{
 		ExpiryDate: req.ExpiryDate, BillingCycle: req.BillingCycle, PriceUSD: req.PriceUSD, MonthlyQuotaBytes: req.MonthlyQuotaBytes, TotalQuotaBytes: req.TotalQuotaBytes, QuotaMode: req.QuotaMode, BandwidthMbps: req.BandwidthMbps,
-		PublicIPv4Override: req.PublicIPv4Override, PublicIPv6Override: req.PublicIPv6Override, CountryOverride: req.CountryOverride,
+		NameOverride: req.NameOverride, PublicIPv4Override: req.PublicIPv4Override, PublicIPv6Override: req.PublicIPv6Override, CountryOverride: req.CountryOverride,
 		CountryCodeOverride: req.CountryCodeOverride, RegionOverride: req.RegionOverride, CityOverride: req.CityOverride,
 		ISPOverride: req.ISPOverride, ASNOverride: req.ASNOverride,
 	}); err != nil {

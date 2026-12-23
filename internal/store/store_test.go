@@ -296,6 +296,43 @@ func TestMetadataOverridesAndLookupClaim(t *testing.T) {
 	}
 }
 
+func TestNameOverrideAppliesAndSurvivesReports(t *testing.T) {
+	st, err := Open(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.CreateToken("kokyo-node", "kokyo"); err != nil {
+		t.Fatal(err)
+	}
+	report := shared.Report{NodeID: "kokyo-node", Name: "kokyo", CPUCount: 1, MemTotalBytes: 100, DiskTotalBytes: 100}
+	if err := st.Update(report, "kokyo"); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.UpdateMetadata("kokyo-node", MetadataUpdate{NameOverride: "Tokyo"}); err != nil {
+		t.Fatal(err)
+	}
+	node, ok := st.Node("kokyo-node")
+	if !ok || node.Name != "Tokyo" || node.NameOverride != "Tokyo" {
+		t.Fatalf("name override did not apply: %#v", node)
+	}
+	// A fresh agent report still carrying the old name must not undo the rename.
+	if err := st.Update(report, "kokyo"); err != nil {
+		t.Fatal(err)
+	}
+	node, ok = st.Node("kokyo-node")
+	if !ok || node.Name != "Tokyo" {
+		t.Fatalf("name override lost after report: %#v", node)
+	}
+	// Clearing the override falls back to the agent-reported name.
+	if err := st.UpdateMetadata("kokyo-node", MetadataUpdate{NameOverride: ""}); err != nil {
+		t.Fatal(err)
+	}
+	node, ok = st.Node("kokyo-node")
+	if !ok || node.Name != "kokyo" {
+		t.Fatalf("cleared name override should fall back to agent name: %#v", node)
+	}
+}
+
 func TestIPMetadataCacheClaimsOnceAndPersists(t *testing.T) {
 	dir := t.TempDir()
 	st, err := Open(dir)
