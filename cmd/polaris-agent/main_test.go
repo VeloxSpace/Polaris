@@ -112,4 +112,65 @@ func TestCoreProcesses(t *testing.T) {
 	if _, _, known = coreProcesses(filepath.Join(proc, "missing")); known {
 		t.Fatal("missing proc root must report known=false")
 	}
+
+	// aegis-x renames the Xray binary to aegis-xray; it still counts.
+	proc3 := t.TempDir()
+	dir3 := filepath.Join(proc3, "301")
+	if err := os.MkdirAll(dir3, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir3, "comm"), []byte("aegis-xray\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir3, "stat"), []byte("301 (aegis-xray) S 1 2 3"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	singBox, xray, known = coreProcesses(proc3)
+	if !known || singBox || !xray {
+		t.Fatalf("aegis-xray coreProcesses = singBox %v, xray %v, known %v; want false, true, true", singBox, xray, known)
+	}
+
+	// Renamed and truncated core names still count; lookalikes do not.
+	for _, tc := range []struct {
+		name    string
+		singBox bool
+		xray    bool
+	}{
+		{"sing-box", true, false},
+		{"singbox", true, false},
+		{"my-sing-box", true, false},
+		{"sing-box-linux-", true, false}, // comm truncated to 15 bytes
+		{"xray", false, true},
+		{"xray-core", false, true},
+		{"aegis-xray", false, true},
+		{"xray-linux-amd6", false, true}, // comm truncated to 15 bytes
+		{"maxray", false, false},
+		{"sshd", false, false},
+		{"sing", false, false},
+	} {
+		sb, xr := coreNameKind(tc.name)
+		if sb != tc.singBox || xr != tc.xray {
+			t.Errorf("coreNameKind(%q) = singBox %v, xray %v; want %v, %v", tc.name, sb, xr, tc.singBox, tc.xray)
+		}
+	}
+
+	// A process whose comm hides the core name is still found via argv[0].
+	proc4 := t.TempDir()
+	dir4 := filepath.Join(proc4, "401")
+	if err := os.MkdirAll(dir4, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir4, "comm"), []byte("core\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir4, "stat"), []byte("401 (core) S 1 2 3"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir4, "cmdline"), []byte("/usr/local/bin/aegis-xray\x00run\x00-c\x00/etc/aegis-x/config.json\x00"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	singBox, xray, known = coreProcesses(proc4)
+	if !known || singBox || !xray {
+		t.Fatalf("argv0 fallback coreProcesses = singBox %v, xray %v, known %v; want false, true, true", singBox, xray, known)
+	}
 }

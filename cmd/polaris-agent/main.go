@@ -186,10 +186,9 @@ func collect(ctx context.Context, cfg AgentConfig) (shared.Report, error) {
 }
 
 // coreProcesses reports whether sing-box and Xray core processes are
-// running, by exact process name. Zombie processes do not count: the core
-// is dead even though its entry lingers. known is false when the process
-// table cannot be read, so the panel treats the state as unknown instead
-// of absent.
+// running. Zombie processes do not count: the core is dead even though
+// its entry lingers. known is false when the process table cannot be
+// read, so the panel treats the state as unknown instead of absent.
 func coreProcesses(procRoot string) (singBox bool, xray bool, known bool) {
 	entries, err := os.ReadDir(procRoot)
 	if err != nil {
@@ -206,9 +205,15 @@ func coreProcesses(procRoot string) (singBox bool, xray bool, known bool) {
 		if err != nil {
 			continue
 		}
-		name := strings.TrimSpace(string(comm))
-		isSingBox := name == "sing-box"
-		isXray := name == "xray" || name == "xray-core"
+		isSingBox, isXray := coreNameKind(strings.TrimSpace(string(comm)))
+		if !isSingBox && !isXray {
+			// comm is truncated to 15 bytes and can be set by the
+			// process itself; the executable name in argv[0] is the
+			// fallback signal.
+			if argv0, err := readArgv0(procRoot, entry.Name()); err == nil {
+				isSingBox, isXray = coreNameKind(filepath.Base(argv0))
+			}
+		}
 		if !isSingBox && !isXray {
 			continue
 		}
@@ -226,6 +231,42 @@ func coreProcesses(procRoot string) (singBox bool, xray bool, known bool) {
 		}
 	}
 	return singBox, xray, true
+}
+
+// coreNameKind classifies a process or executable name as a sing-box or
+// Xray core. Installers often rename the core binary (aegis-x ships
+// aegis-xray), so a core name counts when it appears as a whole
+// hyphen/underscore-separated part of the name, not only as the full
+// name. Unrelated names that merely contain the letters, such as
+// maxray, do not count.
+func coreNameKind(name string) (singBox bool, xray bool) {
+	parts := strings.FieldsFunc(strings.ToLower(name), func(r rune) bool {
+		return r == '-' || r == '_'
+	})
+	for i, part := range parts {
+		switch part {
+		case "xray":
+			xray = true
+		case "singbox":
+			singBox = true
+		case "sing":
+			if i+1 < len(parts) && parts[i+1] == "box" {
+				singBox = true
+			}
+		}
+	}
+	return singBox, xray
+}
+
+func readArgv0(procRoot, pid string) (string, error) {
+	data, err := os.ReadFile(filepath.Join(procRoot, pid, "cmdline"))
+	if err != nil {
+		return "", err
+	}
+	if i := strings.IndexByte(string(data), 0); i >= 0 {
+		data = data[:i]
+	}
+	return strings.TrimSpace(string(data)), nil
 }
 
 func processIsZombie(procRoot, pid string) bool {
