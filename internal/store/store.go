@@ -617,6 +617,10 @@ func (s *Store) Update(report shared.Report, nodeName string) error {
 		report.UsageMonth = now.Format("2006-01")
 		report.QuotaMode = "total"
 	}
+	// Core seen/absent state is panel-managed: derive it from the previous
+	// state and this report, ignoring any values the agent sent.
+	report.SingBoxSeen, report.SingBoxAbsentSince = updateCoreSeen(previous.SingBoxSeen, previous.SingBoxAbsentSince, report.SingBoxRunning, now)
+	report.XraySeen, report.XrayAbsentSince = updateCoreSeen(previous.XraySeen, previous.XrayAbsentSince, report.XrayRunning, now)
 	if report.FirstSeen.IsZero() {
 		report.FirstSeen = now
 	}
@@ -632,6 +636,32 @@ func (s *Store) Update(report shared.Report, nodeName string) error {
 	}
 	s.nodes[report.NodeID] = report
 	return s.saveNodesLocked()
+}
+
+// coreAbsentForgetAfter is how long a core may stay absent before the
+// panel forgets it was ever installed: the status light disappears and
+// alert state is cleared, so an intentionally removed core does not
+// leave a permanent red light. Reinstalling lights it up again.
+const coreAbsentForgetAfter = 72 * time.Hour
+
+func updateCoreSeen(seen bool, absentSince time.Time, running *bool, now time.Time) (bool, time.Time) {
+	if running == nil {
+		// Agent does not report core state; keep what we know.
+		return seen, absentSince
+	}
+	if *running {
+		return true, time.Time{}
+	}
+	if !seen {
+		return false, time.Time{}
+	}
+	if absentSince.IsZero() {
+		return true, now
+	}
+	if now.Sub(absentSince) >= coreAbsentForgetAfter {
+		return false, time.Time{}
+	}
+	return true, absentSince
 }
 
 func preserveManaged(report *shared.Report, previous shared.Report) {

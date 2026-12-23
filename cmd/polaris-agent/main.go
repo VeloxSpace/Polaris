@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -165,7 +166,8 @@ func collect(ctx context.Context, cfg AgentConfig) (shared.Report, error) {
 	rx, tx := networkCounters()
 	osName := osPrettyName()
 	kernel := kernelRelease()
-	return shared.Report{
+	singBoxRunning, xrayRunning, coresKnown := coreProcesses("/proc")
+	report := shared.Report{
 		NodeID: cfg.NodeID, Name: cfg.NodeName, Hostname: hostname,
 		OS: osName, OSID: osReleaseID(), Kernel: kernel, Arch: runtime.GOARCH,
 		PublicIPv4: publicIPv4, PublicIPv6: publicIPv6,
@@ -175,7 +177,70 @@ func collect(ctx context.Context, cfg AgentConfig) (shared.Report, error) {
 		DiskTotalBytes: diskTotal, DiskUsedBytes: diskUsed,
 		Load1: load1, Load5: load5, Load15: load15, UptimeSeconds: uptime,
 		RXBytes: rx, TXBytes: tx, Latencies: probeTargets(ctx, cfg.ProbeTargets),
-	}, nil
+	}
+	if coresKnown {
+		report.SingBoxRunning = &singBoxRunning
+		report.XrayRunning = &xrayRunning
+	}
+	return report, nil
+}
+
+// coreProcesses reports whether sing-box and Xray core processes are
+// running, by exact process name. Zombie processes do not count: the core
+// is dead even though its entry lingers. known is false when the process
+// table cannot be read, so the panel treats the state as unknown instead
+// of absent.
+func coreProcesses(procRoot string) (singBox bool, xray bool, known bool) {
+	entries, err := os.ReadDir(procRoot)
+	if err != nil {
+		return false, false, false
+	}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		if _, err := strconv.Atoi(entry.Name()); err != nil {
+			continue
+		}
+		comm, err := os.ReadFile(filepath.Join(procRoot, entry.Name(), "comm"))
+		if err != nil {
+			continue
+		}
+		name := strings.TrimSpace(string(comm))
+		isSingBox := name == "sing-box"
+		isXray := name == "xray" || name == "xray-core"
+		if !isSingBox && !isXray {
+			continue
+		}
+		if processIsZombie(procRoot, entry.Name()) {
+			continue
+		}
+		if isSingBox {
+			singBox = true
+		}
+		if isXray {
+			xray = true
+		}
+		if singBox && xray {
+			break
+		}
+	}
+	return singBox, xray, true
+}
+
+func processIsZombie(procRoot, pid string) bool {
+	data, err := os.ReadFile(filepath.Join(procRoot, pid, "stat"))
+	if err != nil {
+		return false
+	}
+	text := string(data)
+	// Format: pid (comm) state ...; comm may contain spaces and parens,
+	// so the state is the first field after the last closing paren.
+	idx := strings.LastIndex(text, ")")
+	if idx < 0 || idx+2 >= len(text) {
+		return false
+	}
+	return text[idx+2] == 'Z'
 }
 
 func cpuUsage(ctx context.Context) (float64, error) {

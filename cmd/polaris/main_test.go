@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/VeloxSpace/polaris/internal/shared"
 	"github.com/VeloxSpace/polaris/internal/store"
 )
 
@@ -294,5 +296,82 @@ func TestRolloverExpiredNodes(t *testing.T) {
 	node, _ = st.Node("roll-yearly")
 	if node.ExpiryDate != rolled.Format("2006-01-02") {
 		t.Fatalf("second rollover changed the date: %q", node.ExpiryDate)
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
+func TestCoreNotifications(t *testing.T) {
+	var sent []string
+	app := &App{
+		cfg:         Config{DataDir: t.TempDir(), TelegramBotToken: "test-token", TelegramChatID: "123"},
+		notifyState: make(map[string]time.Time),
+		telegramClient: &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			body, _ := io.ReadAll(r.Body)
+			sent = append(sent, string(body))
+			return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader("{}")), Header: make(http.Header)}, nil
+		})},
+	}
+	yes, no := true, false
+	now := time.Now().UTC()
+	node := shared.Report{
+		NodeID: "rn", Name: "RN-US-VeloX", LastSeen: now, UptimeSeconds: 86400,
+		SingBoxSeen: true, SingBoxRunning: &no,
+	}
+
+	// First absence only starts the debounce clock.
+	app.checkNotifications([]shared.Report{node})
+	if len(sent) != 0 {
+		t.Fatalf("alert sent before debounce: %v", sent)
+	}
+	// Still absent after the debounce window: one down alert.
+	app.notifyState["miss:rn:core:sing-box"] = now.Add(-61 * time.Second)
+	app.checkNotifications([]shared.Report{node})
+	if len(sent) != 1 || !strings.Contains(sent[0], "sing-box down") || !strings.Contains(sent[0], "(Taipei)") {
+		t.Fatalf("expected one sing-box down alert with Taipei time, got %v", sent)
+	}
+	// No repeat while still down.
+	app.checkNotifications([]shared.Report{node})
+	if len(sent) != 1 {
+		t.Fatalf("duplicate down alert: %v", sent)
+	}
+	// Recovery sends once and clears state.
+	node.SingBoxRunning = &yes
+	app.checkNotifications([]shared.Report{node})
+	if len(sent) != 2 || !strings.Contains(sent[1], "sing-box recovered") {
+		t.Fatalf("expected recovery alert, got %v", sent)
+	}
+	if _, ok := app.notifyState["tg:rn:core:sing-box"]; ok {
+		t.Fatal("alert state not cleared after recovery")
+	}
+
+	// A core never seen on the node never alerts.
+	sent = nil
+	unseen := shared.Report{NodeID: "gcp", Name: "GCP", LastSeen: now, UptimeSeconds: 86400, XrayRunning: &no}
+	app.notifyState["miss:gcp:core:xray"] = now.Add(-time.Hour)
+	app.checkNotifications([]shared.Report{unseen})
+	if len(sent) != 0 {
+		t.Fatalf("never-seen core alerted: %v", sent)
+	}
+
+	// Post-boot grace suppresses the down alert.
+	booting := shared.Report{NodeID: "rn", Name: "RN-US-VeloX", LastSeen: now, UptimeSeconds: 60, SingBoxSeen: true, SingBoxRunning: &no}
+	app.notifyState["miss:rn:core:sing-box"] = now.Add(-time.Hour)
+	app.checkNotifications([]shared.Report{booting})
+	if len(sent) != 0 {
+		t.Fatalf("down alert during boot grace: %v", sent)
+	}
+
+	// Forgotten core clears alert state silently, no recovery message.
+	app.notifyState["tg:rn:core:sing-box"] = now
+	forgotten := shared.Report{NodeID: "rn", Name: "RN-US-VeloX", LastSeen: now, UptimeSeconds: 86400, SingBoxRunning: &no}
+	app.checkNotifications([]shared.Report{forgotten})
+	if len(sent) != 0 {
+		t.Fatalf("forgotten core sent a message: %v", sent)
+	}
+	if _, ok := app.notifyState["tg:rn:core:sing-box"]; ok {
+		t.Fatal("forgotten core alert state not cleared")
 	}
 }

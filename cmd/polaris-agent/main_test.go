@@ -2,6 +2,8 @@ package main
 
 import (
 	"net"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -59,5 +61,55 @@ func TestPublicRouteAddressFilter(t *testing.T) {
 		if got := isPublicRoutedIP(net.ParseIP(tc.value)); got != tc.want {
 			t.Errorf("isPublicRoutedIP(%s) = %v, want %v", tc.value, got, tc.want)
 		}
+	}
+}
+
+func TestCoreProcesses(t *testing.T) {
+	proc := t.TempDir()
+	writeProc := func(pid, comm, state string) {
+		t.Helper()
+		dir := filepath.Join(proc, pid)
+		if err := os.MkdirAll(dir, 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "comm"), []byte(comm+"\n"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		stat := pid + " (" + comm + ") " + state + " 1 2 3"
+		if err := os.WriteFile(filepath.Join(dir, "stat"), []byte(stat), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	writeProc("101", "sing-box", "S")
+	writeProc("102", "xray", "Z")
+	writeProc("103", "sshd", "S")
+	writeProc("104", "xray-core", "R")
+	if err := os.MkdirAll(filepath.Join(proc, "net"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	singBox, xray, known := coreProcesses(proc)
+	if !known || !singBox || !xray {
+		t.Fatalf("coreProcesses = singBox %v, xray %v, known %v; want true, true, true", singBox, xray, known)
+	}
+
+	// A zombie-only xray does not count as running.
+	proc2 := t.TempDir()
+	dir := filepath.Join(proc2, "201")
+	if err := os.MkdirAll(dir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "comm"), []byte("xray\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "stat"), []byte("201 (xray) Z 1 2 3"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	singBox, xray, known = coreProcesses(proc2)
+	if !known || singBox || xray {
+		t.Fatalf("zombie coreProcesses = singBox %v, xray %v, known %v; want false, false, true", singBox, xray, known)
+	}
+
+	if _, _, known = coreProcesses(filepath.Join(proc, "missing")); known {
+		t.Fatal("missing proc root must report known=false")
 	}
 }

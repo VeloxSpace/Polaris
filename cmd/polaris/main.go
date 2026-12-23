@@ -457,8 +457,9 @@ func loadNotificationState(path string) map[string]time.Time {
 		_ = json.Unmarshal(data, &state)
 	}
 	// Migrate pre-channel keys (no channel prefix) to tg: so existing Telegram dedupe is preserved.
+	// miss: keys track core-absence debounce and keep their own prefix.
 	for k, v := range state {
-		if strings.HasPrefix(k, "tg:") || strings.HasPrefix(k, "smtp:") {
+		if strings.HasPrefix(k, "tg:") || strings.HasPrefix(k, "smtp:") || strings.HasPrefix(k, "miss:") {
 			continue
 		}
 		state["tg:"+k] = v
@@ -542,13 +543,17 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 			name = node.NodeID
 		}
 		lastSeen := node.LastSeen
-		if !lastSeen.IsZero() && now.Sub(lastSeen) > 5*time.Minute {
-			msg := "🔴 [Polaris Alert]\nVPS offline\nVPS: " + name + " (" + node.NodeID + ")\nLast report: " + lastSeen.Format(time.RFC3339)
+		online := lastSeen.IsZero() || now.Sub(lastSeen) <= 5*time.Minute
+		if !online {
+			msg := "🔴 [Polaris Alert]\nVPS offline\nVPS: " + name + " (" + node.NodeID + ")\nLast report: " + formatTaipeiTime(lastSeen)
 			if a.emitChannelAlert(tgOn, node.NodeID+":offline", msg, now) {
 				changed = true
 			}
 		} else {
-			if a.emitChannelRecovery(tgOn, node.NodeID+":offline", "✅ [Polaris Alert]\nVPS recovered\nVPS: "+name+" ("+node.NodeID+").", now) {
+			if a.emitChannelRecovery(tgOn, node.NodeID+":offline", "✅ [Polaris Alert]\nVPS recovered\nVPS: "+name+" ("+node.NodeID+")\nTime: "+formatTaipeiTime(now), now) {
+				changed = true
+			}
+			if a.checkCoreNotifications(tgOn, node, name, now) {
 				changed = true
 			}
 		}
@@ -595,6 +600,82 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 	if err == nil {
 		_ = os.WriteFile(filepath.Join(a.cfg.DataDir, "notification-state.json"), data, 0600)
 	}
+}
+
+// taipeiZone is UTC+8 year-round (no daylight saving), so a fixed zone
+// is exact and needs no tzdata in the container.
+var taipeiZone = time.FixedZone("Taipei", 8*60*60)
+
+func formatTaipeiTime(t time.Time) string {
+	return t.In(taipeiZone).Format("2006-01-02 15:04:05") + " (Taipei)"
+}
+
+// checkCoreNotifications alerts when a proxy core (sing-box or Xray) that
+// was previously seen running stays absent, and sends a recovery when it
+// returns. Cores never seen on the node never alert. A one-minute absence
+// debounce plus a short post-boot grace keep restarts and redeploys from
+// flapping. It reports whether the notification state changed.
+func (a *App) checkCoreNotifications(tgOn bool, node shared.Report, name string, now time.Time) bool {
+	cores := []struct {
+		key     string
+		label   string
+		seen    bool
+		running *bool
+	}{
+		{"sing-box", "sing-box", node.SingBoxSeen, node.SingBoxRunning},
+		{"xray", "Xray", node.XraySeen, node.XrayRunning},
+	}
+	changed := false
+	for _, core := range cores {
+		alertKey := "tg:" + node.NodeID + ":core:" + core.key
+		missKey := "miss:" + node.NodeID + ":core:" + core.key
+		if !core.seen || core.running == nil {
+			// Never installed, forgotten after long absence, or the agent
+			// stopped reporting core state: clear stale state silently.
+			if _, ok := a.notifyState[alertKey]; ok {
+				delete(a.notifyState, alertKey)
+				changed = true
+			}
+			if _, ok := a.notifyState[missKey]; ok {
+				delete(a.notifyState, missKey)
+				changed = true
+			}
+			continue
+		}
+		if *core.running {
+			if _, ok := a.notifyState[missKey]; ok {
+				delete(a.notifyState, missKey)
+				changed = true
+			}
+			msg := "✅ [Polaris Alert]\n" + core.label + " recovered\nVPS: " + name + " (" + node.NodeID + ")\nTime: " + formatTaipeiTime(now)
+			if a.emitChannelRecovery(tgOn, node.NodeID+":core:"+core.key, msg, now) {
+				changed = true
+			}
+			continue
+		}
+		if _, alerted := a.notifyState[alertKey]; alerted {
+			continue
+		}
+		if node.UptimeSeconds > 0 && node.UptimeSeconds < 180 {
+			// Just booted: cores may still be starting.
+			continue
+		}
+		missSince, missing := a.notifyState[missKey]
+		if !missing {
+			a.notifyState[missKey] = now
+			changed = true
+			continue
+		}
+		if now.Sub(missSince) >= time.Minute {
+			msg := "🔴 [Polaris Alert]\n" + core.label + " down\nVPS: " + name + " (" + node.NodeID + ")\nTime: " + formatTaipeiTime(now)
+			if a.emitChannelAlert(tgOn, node.NodeID+":core:"+core.key, msg, now) {
+				changed = true
+			}
+			delete(a.notifyState, missKey)
+			changed = true
+		}
+	}
+	return changed
 }
 
 // emitChannelAlert records and sends once per channel via Telegram.

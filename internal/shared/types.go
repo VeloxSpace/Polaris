@@ -60,6 +60,16 @@ type Report struct {
 	History        []HistoryPoint `json:"history,omitempty"`
 	DemoData       bool           `json:"demo_data,omitempty"`
 
+	// Core process state reported by the agent. Nil means the agent does
+	// not report it (older agent); the Seen and AbsentSince fields are
+	// managed by the panel, never trusted from the agent.
+	SingBoxRunning     *bool     `json:"sing_box_running,omitempty"`
+	XrayRunning        *bool     `json:"xray_running,omitempty"`
+	SingBoxSeen        bool      `json:"sing_box_seen,omitempty"`
+	XraySeen           bool      `json:"xray_seen,omitempty"`
+	SingBoxAbsentSince time.Time `json:"sing_box_absent_since,omitempty"`
+	XrayAbsentSince    time.Time `json:"xray_absent_since,omitempty"`
+
 	MetadataLookupIP    string    `json:"metadata_lookup_ip,omitempty"`
 	GeoAttemptedAt      time.Time `json:"geo_attempted_at,omitempty"`
 	GeoSuccess          bool      `json:"geo_success"`

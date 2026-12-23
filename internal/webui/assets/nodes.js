@@ -99,7 +99,7 @@
         <div class="node-actions">
           <span class="node-badge green-badge">${esc([countryCode || "GLOBAL", node.city].filter(Boolean).join(" · "))}</span>
           <span class="node-badge">${esc(String(node.arch || "Linux"))}</span>
-          <span class="node-badge blue-badge">${systemLogo(node.os_id)}${esc(String(node.os || "Linux"))}</span>${fmtBandwidth(node.bandwidth_mbps) ? `<span class="node-badge">${esc(fmtBandwidth(node.bandwidth_mbps))}</span>` : ""}
+          <span class="node-badge blue-badge">${systemLogo(node.os_id)}${esc(String(node.os || "Linux"))}</span>${fmtBandwidth(node.bandwidth_mbps) ? `<span class="node-badge">${esc(fmtBandwidth(node.bandwidth_mbps))}</span>` : ""}${coreBadges(node)}
           <span class="node-quick-actions"><button class="mini-action metadata-action" type="button" title="${esc(window.PolarisApp.translate("manageNode"))}" aria-label="${esc(window.PolarisApp.translate("manageNode"))}" data-edit-node="${esc(node.node_id)}">✎</button><button class="mini-action" type="button" title="${esc(window.PolarisApp.translate("geoRetry"))}" aria-label="${esc(window.PolarisApp.translate("geoRetry"))}" data-geo-node="${esc(node.node_id)}">↻</button><button class="mini-action" type="button" title="${esc(window.PolarisApp.translate("deleteNode"))}" aria-label="${esc(window.PolarisApp.translate("deleteNode"))}" data-remove-node="${esc(node.node_id)}">×</button></span>
         </div>
       </div>
@@ -146,6 +146,22 @@
         </div>
       </div>
     </article>`;
+  }
+
+  // Core status lights: shown only for cores previously seen running on
+  // this node. Green while the process runs, red after it disappears.
+  function coreBadges(node) {
+    const cores = [
+      { label: "sing-box", seen: node.sing_box_seen, running: node.sing_box_running },
+      { label: "Xray", seen: node.xray_seen, running: node.xray_running },
+    ];
+    return cores
+      .filter((core) => core.seen && core.running !== undefined && core.running !== null)
+      .map((core) => {
+        const state = core.running ? window.PolarisApp.translate("coreRunning") : window.PolarisApp.translate("coreStopped");
+        return `<span class="node-badge core-badge ${core.running ? "" : "is-down"}" title="${esc(core.label)} · ${esc(state)}"><span class="core-dot"></span>${esc(core.label)}</span>`;
+      })
+      .join("");
   }
 
   function renderManagedMetadata(node) {

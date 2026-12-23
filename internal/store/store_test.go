@@ -474,3 +474,31 @@ func TestOversizedHistoryIsCompactedAndTruncatedAtStartup(t *testing.T) {
 		t.Fatalf("newest history was not kept: %s", points[len(points)-1].At)
 	}
 }
+
+func TestUpdateCoreSeen(t *testing.T) {
+	now := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	yes, no := true, false
+	cases := []struct {
+		name       string
+		seen       bool
+		absentFrom time.Time
+		running    *bool
+		wantSeen   bool
+		wantAbsent time.Time
+	}{
+		{"first sighting", false, time.Time{}, &yes, true, time.Time{}},
+		{"never seen stays unseen", false, time.Time{}, &no, false, time.Time{}},
+		{"disappears starts absence clock", true, time.Time{}, &no, true, now},
+		{"absent within forget window", true, now.Add(-time.Hour), &no, true, now.Add(-time.Hour)},
+		{"absent past forget window is forgotten", true, now.Add(-73 * time.Hour), &no, false, time.Time{}},
+		{"returns clears absence", true, now.Add(-time.Hour), &yes, true, time.Time{}},
+		{"old agent keeps state", true, now.Add(-time.Hour), nil, true, now.Add(-time.Hour)},
+		{"old agent never seen", false, time.Time{}, nil, false, time.Time{}},
+	}
+	for _, tc := range cases {
+		seen, absent := updateCoreSeen(tc.seen, tc.absentFrom, tc.running, now)
+		if seen != tc.wantSeen || !absent.Equal(tc.wantAbsent) {
+			t.Errorf("%s: got seen=%v absent=%v, want seen=%v absent=%v", tc.name, seen, absent, tc.wantSeen, tc.wantAbsent)
+		}
+	}
+}
