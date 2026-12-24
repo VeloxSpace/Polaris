@@ -73,7 +73,7 @@
     }).join("") : `<div class="field-hint">${esc(window.PolarisApp.translate("noLatency"))}</div>`;
     const publicIPv4 = node.public_ipv4 || "";
     const publicIPv6 = node.public_ipv6 || "";
-    const networkParts = [node.isp, node.asn ? `AS${node.asn.replace(/^AS/i, "")}` : ""].filter(Boolean);
+    const asnValue = node.asn ? node.asn.replace(/^AS/i, "") : ""; const networkParts = [node.isp, asnValue && asnValue !== "0" ? `AS${asnValue}` : ""].filter(Boolean);
     const network = networkParts.length ? networkParts.join(" · ") : window.PolarisApp.translate("unknown");
     const history = Array.isArray(node.history) ? node.history : [];
     const statusText = online ? window.PolarisApp.translate("online") : window.PolarisApp.translate("offline");
