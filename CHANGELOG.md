@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — 2026-12-24
+## v1.0.3 — 2026-12-25
 
 - Added sing-box/Xray core status badges with Telegram down/recovery alerts, 72-hour forgetting for removed cores, and Taipei-time alert timestamps.
 - Added editable node display names in the dashboard; sorting and alerts follow the display name.

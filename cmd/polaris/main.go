@@ -679,11 +679,12 @@ func (a *App) checkCoreNotifications(tgOn bool, node shared.Report, name string,
 		}
 		if now.Sub(missSince) >= time.Minute {
 			msg := "🔴 [Polaris Alert]\n" + core.label + " down\nVPS: " + name + " (" + node.NodeID + ")\nTime: " + formatTaipeiTime(now)
-			if a.emitChannelAlert(tgOn, node.NodeID+":core:"+core.key, msg, now) {
+			// Keep the debounce timestamp when delivery fails so the
+			// next minute tick retries instead of restarting the wait.
+			if a.emitChannelAlert(tgOn, node.NodeID+":core:"+core.key, msg, now) || !tgOn {
+				delete(a.notifyState, missKey)
 				changed = true
 			}
-			delete(a.notifyState, missKey)
-			changed = true
 		}
 	}
 	return changed
@@ -774,19 +775,23 @@ func writeFileAtomic(path string, data []byte, perm os.FileMode) {
 	}
 	if _, err := f.Write(data); err != nil {
 		f.Close()
+		os.Remove(tmp)
 		log.Printf("state write failed category=write")
 		return
 	}
 	if err := f.Sync(); err != nil {
 		f.Close()
+		os.Remove(tmp)
 		log.Printf("state write failed category=sync")
 		return
 	}
 	if err := f.Close(); err != nil {
+		os.Remove(tmp)
 		log.Printf("state write failed category=close")
 		return
 	}
 	if err := os.Rename(tmp, path); err != nil {
+		os.Remove(tmp)
 		log.Printf("state write failed category=rename")
 	}
 }
