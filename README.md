@@ -19,6 +19,10 @@
 
 Polaris is a lightweight, self-hosted VPS monitoring dashboard for small Linux servers. It uses Go's standard library, embeds the web UI into the dashboard binary, and does not require Node.js or an external database service.
 
+![Polaris dashboard overview](docs/dashboard.png)
+
+![Polaris node details: latency, expiry, traffic and trends](docs/dashboard-detail.png)
+
 ## Current architecture
 
 - `cmd/polaris`: Go HTTP dashboard, authenticated APIs, node management, identity metadata lookup, and login/session security.
