@@ -493,7 +493,7 @@ func kernelRelease() string {
 
 func parseProbeTargets(raw string) ([]ProbeTarget, error) {
 	if strings.TrimSpace(raw) == "" {
-		raw = "CT=114.114.114.114:53;CU=123.125.81.6:53;CM=www.10086.cn:443"
+		raw = "CT=114.114.114.114:53;CU=123.125.81.6:53;CM=183.207.44.251:443"
 	}
 	parts := strings.Split(raw, ";")
 	if len(parts) > 16 {

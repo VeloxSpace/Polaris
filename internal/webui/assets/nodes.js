@@ -461,7 +461,7 @@
         `POLARIS_NODE_ID="${envEscape(payload.node_id)}"`,
         `POLARIS_NODE_NAME="${envEscape(payload.node_name)}"`,
         `POLARIS_AGENT_TOKEN="${envEscape(payload.token)}"`,
-        `POLARIS_PROBE_TARGETS="CT=114.114.114.114:53;CU=123.125.81.6:53;CM=www.10086.cn:443"`,
+        `POLARIS_PROBE_TARGETS="CT=114.114.114.114:53;CU=123.125.81.6:53;CM=183.207.44.251:443"`,
       ];
       window.PolarisApp.$("#agentConfigSnippet").value = configLines.join("\n");
       window.PolarisApp.$("#nodeFormPane").hidden = true;
