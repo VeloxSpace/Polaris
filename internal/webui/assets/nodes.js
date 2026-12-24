@@ -78,7 +78,7 @@
     const history = Array.isArray(node.history) ? node.history : [];
     const statusText = online ? window.PolarisApp.translate("online") : window.PolarisApp.translate("offline");
     const lastSeenText = node.last_seen ? new Date(node.last_seen).toLocaleString() : window.PolarisApp.translate("firstReportWaiting");
-    const cpuCores = Number(node.cpu_count) > 0 ? `${Number(node.cpu_count)} ${window.PolarisApp.translate("cores")}` : "—";
+    const cpuCount = Number(node.cpu_count); const cpuCores = cpuCount > 0 ? `${cpuCount} ${cpuCount === 1 && window.PolarisApp.translate("cores") === "cores" ? "core" : window.PolarisApp.translate("cores")}` : "—";
     const operatingSystem = [node.os, node.arch].filter(Boolean).join(" · ") || window.PolarisApp.translate("unknown");
     const kernel = node.kernel || "—";
     const load = [node.load1, node.load5, node.load15].map((item) => Number(item || 0).toFixed(2)).join(" / ");

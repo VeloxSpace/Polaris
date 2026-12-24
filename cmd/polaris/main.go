@@ -132,11 +132,17 @@ func asnFromRaw(raw json.RawMessage) string {
 	}
 	var asString string
 	if err := json.Unmarshal(raw, &asString); err == nil {
-		return strings.TrimSpace(asString)
+		if s := strings.TrimSpace(asString); s != "0" {
+			return s
+		}
+		return ""
 	}
 	var asNumber json.Number
 	if err := json.Unmarshal(raw, &asNumber); err == nil {
-		return asNumber.String()
+		if s := asNumber.String(); s != "0" {
+			return s
+		}
+		return ""
 	}
 	return strings.Trim(string(raw), "\"")
 }
