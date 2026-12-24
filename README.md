@@ -47,7 +47,7 @@ The agent never requires SSH access from the dashboard and does not require root
 - Per-node expiration date, price in USD, monthly traffic quota, total traffic quota, usage bars, and identity overrides. These fields are optional and only appear when set.
 - Proxy core status lights for sing-box and Xray: the agent checks whether the core processes are running, and the dashboard shows a green badge while a previously seen core runs and a red badge after it disappears. Cores never seen on a node are not shown, and a core absent for 72 hours is forgotten, so removing a core clears its badge automatically. Telegram alerts cover node offline/recovery, core down/recovery, monthly quota thresholds, and expiry; alert times are shown in Taipei time (UTC+8).
 - One-time node token issuance, SHA-256 token-hash storage, PBKDF2-SHA256 password hashes, signed expiring sessions with server-side revocation, login rate limiting, CSRF/origin checks, security headers, and server-side Cloudflare Turnstile validation.
-- Traffic allowance accounting is based on received and transmitted counter deltas after the first report. Counter resets add the new counter value rather than subtracting usage. Monthly usage resets by UTC calendar month; total tracked usage is retained. This is monitoring-derived usage, not a provider billing statement.
+- Traffic allowance accounting is based on received and transmitted counter deltas after the first report. Counter resets contribute zero rather than adding the new counter value, so a reboot never double-counts usage. Monthly usage resets by UTC calendar month; total tracked usage is retained. This is monitoring-derived usage, not a provider billing statement.
 - The dashboard treats a node as online while its last report is less than 50 seconds old.
 
 ## Network probe configuration
@@ -88,7 +88,7 @@ On first startup after upgrading from an older version, Polaris migrates legacy 
 
 - Linux VPS with Docker Engine and Docker Compose plugin for the dashboard deployment.
 - A domain managed in Cloudflare, a remotely managed Tunnel, and a Turnstile widget restricted to the dashboard hostname.
-- Go 1.23 or later if building the binaries outside Docker.
+- Go 1.27 or later if building the binaries outside Docker.
 - Python 3 for initial password-hash generation by `scripts/setup-secrets.sh`.
 
 ## Deploy the dashboard

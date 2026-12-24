@@ -282,7 +282,7 @@
     const lower = upper.toLowerCase();
     const emoji = String.fromCodePoint(...Array.from(upper).map((letter) => 127397 + letter.charCodeAt(0)));
     // Prefer flagcdn image (Windows-safe); fall back to emoji if the image fails to load.
-    return `<img class="country-flag-img" src="https://flagcdn.com/w40/${lower}.png" width="20" height="15" alt="${upper}" loading="lazy" decoding="async" data-flag-emoji="${emoji}" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'flag-fallback',textContent:this.dataset.flagEmoji||'🌐'}));">`;
+    return `<img class="country-flag-img" src="https://flagcdn.com/w40/${lower}.png" width="20" height="15" alt="${upper}" loading="lazy" decoding="async" data-flag-emoji="${emoji}">`;
   }
 
   function safePercent(value) {
@@ -365,7 +365,7 @@
       billing_cycle: window.PolarisApp.$("#metaBillingCycle").value,
       price_usd: priceText === "" ? null : Number(priceText),
       monthly_quota_bytes: toQuotaBytes(window.PolarisApp.$("#metaMonthlyQuota").value.trim()),
-      total_quota_bytes: 0,
+      total_quota_bytes: Number((window.PolarisApp.state.nodes.find((node) => node.node_id === window.PolarisApp.state.editingNodeID) || {}).total_quota_bytes) || 0,
       quota_mode: window.PolarisApp.$("#metaQuotaMode").value,
       bandwidth_mbps: window.PolarisApp.$("#metaBandwidth").value.trim() === "" ? 0 : Math.round(Number(window.PolarisApp.$("#metaBandwidth").value)),
       name_override: window.PolarisApp.$("#metaName").value.trim(),
@@ -493,6 +493,19 @@
       } else window.PolarisApp.showToast(error.message || window.PolarisApp.translate("requestFailed"));
     }
   }
+
+  // Flag images fall back to the emoji when flagcdn is unreachable.
+  // A capture-phase listener is used because image error events do not
+  // bubble and inline handlers are blocked by the CSP.
+  document.addEventListener("error", (event) => {
+    const img = event.target;
+    if (img && img.classList && img.classList.contains("country-flag-img")) {
+      const span = document.createElement("span");
+      span.className = "flag-fallback";
+      span.textContent = img.dataset.flagEmoji || "🌐";
+      img.replaceWith(span);
+    }
+  }, true);
 
   window.PolarisApp.renderNodes = renderNodes;
   window.PolarisApp.loadHistoriesIfStale = loadHistoriesIfStale;

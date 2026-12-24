@@ -174,3 +174,15 @@ func TestCoreProcesses(t *testing.T) {
 		t.Fatalf("argv0 fallback coreProcesses = singBox %v, xray %v, known %v; want false, true, true", singBox, xray, known)
 	}
 }
+
+func TestSaturatingSub(t *testing.T) {
+	if got := saturatingSub(10, 3); got != 7 {
+		t.Errorf("saturatingSub(10, 3) = %d, want 7", got)
+	}
+	if got := saturatingSub(3, 10); got != 0 {
+		t.Errorf("saturatingSub(3, 10) = %d, want 0", got)
+	}
+	if got := saturatingSub(5, 5); got != 0 {
+		t.Errorf("saturatingSub(5, 5) = %d, want 0", got)
+	}
+}

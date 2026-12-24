@@ -172,8 +172,8 @@ func collect(ctx context.Context, cfg AgentConfig) (shared.Report, error) {
 		OS: osName, OSID: osReleaseID(), Kernel: kernel, Arch: runtime.GOARCH,
 		PublicIPv4: publicIPv4, PublicIPv6: publicIPv6,
 		CPUPercent: cpuPercent, CPUCount: runtime.NumCPU(),
-		MemTotalBytes: memTotal, MemUsedBytes: maxUint64(0, memTotal-memAvailable),
-		SwapTotalBytes: swapTotal, SwapUsedBytes: maxUint64(0, swapTotal-swapFree),
+		MemTotalBytes: memTotal, MemUsedBytes: saturatingSub(memTotal, memAvailable),
+		SwapTotalBytes: swapTotal, SwapUsedBytes: saturatingSub(swapTotal, swapFree),
 		DiskTotalBytes: diskTotal, DiskUsedBytes: diskUsed,
 		Load1: load1, Load5: load5, Load15: load15, UptimeSeconds: uptime,
 		RXBytes: rx, TXBytes: tx, Latencies: probeTargets(ctx, cfg.ProbeTargets),
@@ -679,11 +679,12 @@ func isPublicRoutedIP(ip net.IP) bool {
 	return true
 }
 
-func maxUint64(a, b uint64) uint64 {
-	if a > b {
-		return a
+// saturatingSub returns a-b, or 0 when b exceeds a (unsigned wrap guard).
+func saturatingSub(a, b uint64) uint64 {
+	if b >= a {
+		return 0
 	}
-	return b
+	return a - b
 }
 
 func minUint64(a, b uint64) uint64 {

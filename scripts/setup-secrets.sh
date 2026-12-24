@@ -142,7 +142,7 @@ POLARIS_TRUST_PROXY_HEADERS=true
 POLARIS_ENABLE_GEO_LOOKUP=true
 POLARIS_TELEGRAM_BOT_TOKEN_FILE=/run/secrets/telegram_bot_token
 POLARIS_TELEGRAM_CHAT_ID_FILE=/run/secrets/telegram_chat_id
-# Optional dashboard attribution. Leave empty for a neutral fork default.
+# Optional dashboard attribution. Leave empty to keep the built-in VeloxSpace attribution.
 POLARIS_FOOTER_COPYRIGHT=
 POLARIS_FOOTER_GITHUB=
 POLARIS_FOOTER_TELEGRAM=

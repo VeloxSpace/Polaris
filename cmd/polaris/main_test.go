@@ -375,3 +375,26 @@ func TestCoreNotifications(t *testing.T) {
 		t.Fatal("forgotten core alert state not cleared")
 	}
 }
+
+func TestAddMonthsClamped(t *testing.T) {
+	cases := []struct {
+		in     string
+		months int
+		want   string
+	}{
+		{"2026-01-31", 1, "2026-02-28"},
+		{"2024-01-31", 1, "2024-02-29"},
+		{"2024-02-29", 12, "2025-02-28"},
+		{"2026-12-11", 12, "2027-12-11"},
+		{"2026-03-31", 1, "2026-04-30"},
+	}
+	for _, c := range cases {
+		in, err := time.Parse("2006-01-02", c.in)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := addMonthsClamped(in, c.months).Format("2006-01-02"); got != c.want {
+			t.Errorf("addMonthsClamped(%s, %d) = %s, want %s", c.in, c.months, got, c.want)
+		}
+	}
+}

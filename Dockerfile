@@ -8,7 +8,7 @@ COPY internal/ ./internal/
 RUN CGO_ENABLED=0 GOOS=${TARGETOS:-linux} GOARCH=${TARGETARCH:-amd64} go build -p=1 -trimpath -ldflags="-s -w" -o /out/polaris ./cmd/polaris
 
 FROM alpine:3.24
-RUN apk add --no-cache ca-certificates tzdata \
+RUN apk add --no-cache ca-certificates \
     && addgroup -S -g 10001 polaris \
     && adduser -S -D -H -u 10001 -G polaris polaris \
     && mkdir -p /data \

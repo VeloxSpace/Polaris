@@ -63,6 +63,7 @@ type App struct {
 	limiter        *loginLimiter
 	turnstile      *http.Client
 	telegramClient *http.Client
+	geoClient      *http.Client
 	sessionsMu     sync.Mutex
 	sessions       map[string]int64
 	notifyMu       sync.Mutex
@@ -244,6 +245,7 @@ func main() {
 		limiter:        &loginLimiter{entries: make(map[string]loginBucket)},
 		turnstile:      &http.Client{Timeout: 5 * time.Second},
 		telegramClient: &http.Client{Timeout: 5 * time.Second},
+		geoClient:      &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }},
 		notifyState:    loadNotificationState(filepath.Join(cfg.DataDir, "notification-state.json")),
 	}
 	mux := http.NewServeMux()
@@ -263,7 +265,9 @@ func main() {
 	mux.HandleFunc("GET /assets/", app.serveAsset)
 	mux.HandleFunc("GET /", app.index)
 
-	go app.notificationLoop()
+	notifyCtx, stopNotify := context.WithCancel(context.Background())
+	defer stopNotify()
+	go app.notificationLoop(notifyCtx)
 
 	server := &http.Server{
 		Addr: cfg.Listen, Handler: app.securityHeaders(mux),
@@ -475,14 +479,19 @@ func (a *App) telegramEnabled() bool {
 
 // notificationLoop checks node notifications once a minute in the background
 // so dashboard reads stay fast and do not trigger file writes.
-func (a *App) notificationLoop() {
+func (a *App) notificationLoop(ctx context.Context) {
 	a.rolloverExpiredNodes()
 	a.checkNotifications(a.store.Nodes())
 	ticker := time.NewTicker(time.Minute)
 	defer ticker.Stop()
-	for range ticker.C {
-		a.rolloverExpiredNodes()
-		a.checkNotifications(a.store.Nodes())
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-ticker.C:
+			a.rolloverExpiredNodes()
+			a.checkNotifications(a.store.Nodes())
+		}
 	}
 }
 
@@ -511,9 +520,9 @@ func (a *App) rolloverExpiredNodes() {
 		rolled := expiry
 		for rolled.Before(today) {
 			if node.BillingCycle == "monthly" {
-				rolled = rolled.AddDate(0, 1, 0)
+				rolled = addMonthsClamped(rolled, 1)
 			} else {
-				rolled = rolled.AddDate(1, 0, 0)
+				rolled = addMonthsClamped(rolled, 12)
 			}
 		}
 		newDate := rolled.Format("2006-01-02")
@@ -581,7 +590,8 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 		}
 		if node.ExpiryDate != "" {
 			if expiry, err := time.Parse("2006-01-02", node.ExpiryDate); err == nil {
-				days := int(math.Ceil(expiry.Sub(now).Hours() / 24))
+				// Match the dashboard, which counts to 23:59:59Z on the expiry date.
+				days := int(math.Ceil(expiry.Add(24*time.Hour-time.Second).Sub(now).Hours() / 24))
 				for _, threshold := range []int{7, 3, 1} {
 					if days == threshold {
 						key := node.NodeID + ":expiry:" + node.ExpiryDate + ":" + strconv.Itoa(threshold)
@@ -599,7 +609,7 @@ func (a *App) checkNotifications(nodes []shared.Report) {
 	}
 	data, err := json.Marshal(a.notifyState)
 	if err == nil {
-		_ = os.WriteFile(filepath.Join(a.cfg.DataDir, "notification-state.json"), data, 0600)
+		writeFileAtomic(filepath.Join(a.cfg.DataDir, "notification-state.json"), data, 0600)
 	}
 }
 
@@ -685,7 +695,9 @@ func (a *App) emitChannelAlert(tgOn bool, baseKey, message string, now time.Time
 	if tgOn {
 		key := "tg:" + baseKey
 		if _, sent := a.notifyState[key]; !sent {
-			a.sendTelegram(message)
+			if !a.sendTelegram(message) {
+				return false
+			}
 			a.notifyState[key] = now
 			return true
 		}
@@ -699,7 +711,9 @@ func (a *App) emitChannelRecovery(tgOn bool, baseKey, message string, now time.T
 	if tgOn {
 		key := "tg:" + baseKey
 		if _, sent := a.notifyState[key]; sent {
-			a.sendTelegram(message)
+			if !a.sendTelegram(message) {
+				return false
+			}
 			delete(a.notifyState, key)
 			return true
 		}
@@ -707,9 +721,11 @@ func (a *App) emitChannelRecovery(tgOn bool, baseKey, message string, now time.T
 	return false
 }
 
-func (a *App) sendTelegram(message string) {
+// sendTelegram reports whether Telegram accepted the message, so a
+// transient failure does not mark an alert as delivered.
+func (a *App) sendTelegram(message string) bool {
 	if !a.telegramEnabled() {
-		return
+		return false
 	}
 	payload, _ := json.Marshal(notificationMessage{ChatID: a.cfg.TelegramChatID, Text: message, DisableWebPagePreview: true})
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
@@ -717,17 +733,61 @@ func (a *App) sendTelegram(message string) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, "https://api.telegram.org/bot"+a.cfg.TelegramBotToken+"/sendMessage", bytes.NewReader(payload))
 	if err != nil {
 		log.Printf("telegram notification request could not be created")
-		return
+		return false
 	}
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := a.telegramClient.Do(req)
 	if err != nil {
 		log.Printf("telegram notification failed category=network")
-		return
+		return false
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 		log.Printf("telegram notification failed category=http_status status=%d", resp.StatusCode)
+		return false
+	}
+	return true
+}
+
+// addMonthsClamped advances a date by whole months, clamping the day to
+// the target month's last day so Jan 31 rolls to Feb 28/29, not Mar 3.
+func addMonthsClamped(t time.Time, months int) time.Time {
+	year, month, day := t.Date()
+	total := int(month) - 1 + months
+	year += total / 12
+	month = time.Month(total%12 + 1)
+	lastDay := time.Date(year, month+1, 0, 0, 0, 0, 0, time.UTC).Day()
+	if day > lastDay {
+		day = lastDay
+	}
+	return time.Date(year, month, day, 0, 0, 0, 0, time.UTC)
+}
+
+// writeFileAtomic replaces a file via a same-directory temp file, fsync,
+// and rename, so a crash cannot leave a truncated state file behind.
+func writeFileAtomic(path string, data []byte, perm os.FileMode) {
+	tmp := path + ".tmp"
+	f, err := os.OpenFile(tmp, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, perm)
+	if err != nil {
+		log.Printf("state write failed category=open")
+		return
+	}
+	if _, err := f.Write(data); err != nil {
+		f.Close()
+		log.Printf("state write failed category=write")
+		return
+	}
+	if err := f.Sync(); err != nil {
+		f.Close()
+		log.Printf("state write failed category=sync")
+		return
+	}
+	if err := f.Close(); err != nil {
+		log.Printf("state write failed category=close")
+		return
+	}
+	if err := os.Rename(tmp, path); err != nil {
+		log.Printf("state write failed category=rename")
 	}
 }
 
@@ -1042,7 +1102,7 @@ func (a *App) lookupIPMetadata(parent context.Context, ip string) (geoLookupResu
 	}
 	ctx, cancel := context.WithTimeout(base, 8*time.Second)
 	defer cancel()
-	client := &http.Client{Timeout: 8 * time.Second, CheckRedirect: func(_ *http.Request, _ []*http.Request) error { return http.ErrUseLastResponse }}
+	client := a.geoClient
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, "https://ipwho.is/"+url.PathEscape(ip), nil)
 	if err != nil {
 		log.Printf("geo lookup failed ip=%s category=request_build", ip)

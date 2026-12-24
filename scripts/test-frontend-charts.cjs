@@ -16,7 +16,7 @@ assert.equal(sampled.at(-1).at, history.at(-1).at, "sampling must preserve the l
 assert.equal(Date.parse(sampled.at(-1).at) - Date.parse(sampled[0].at), 24 * 60 * oneMinute, "sampled x-axis must span the full 24 hours");
 assert.ok(sampled.some((point) => point.value >= 700 && point.value <= 740), "sampling must retain points from the middle of the 24-hour range");
 
-const appSource = fs.readFileSync(path.join(__dirname, "../internal/webui/assets/app.js"), "utf8");
+const appSource = fs.readFileSync(path.join(__dirname, "../internal/webui/assets/nodes.js"), "utf8");
 assert.match(appSource, /Array\.isArray\(node\.history\) \? node\.history : \[\]/, "dashboard must use the complete API history array");
 assert.doesNotMatch(appSource, /history\.slice\(-80\)/, "dashboard must not discard the older 24-hour history tail");
 assert.match(appSource, /sampleAcross\(filtered, 240\)/, "scaled charts must uniformly sample to at most 240 points");
